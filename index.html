@@ -444,6 +444,23 @@
     box-shadow: 0 6px 22px rgba(0,0,0,0.22);
   }
 
+  .btn-merge-dl {
+    background: #1a4f8a;
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(26,79,138,0.28);
+  }
+  .btn-merge-dl:hover {
+    background: #163f70;
+    transform: scale(1.04);
+    box-shadow: 0 6px 20px rgba(26,79,138,0.35);
+  }
+  .btn-merge-dl:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
   /* PROGRESS */
   .progress-wrap {
     display: none;
@@ -645,6 +662,9 @@
       <button class="btn btn-primary" id="mergeBtn">
         <span>Merge to A4 sheets</span><span>→</span>
       </button>
+      <button class="btn btn-merge-dl" id="mergeDownloadBtn">
+        <span>⬇</span><span>Merge & Download</span>
+      </button>
       <button class="btn btn-secondary" id="resetBtn">✕ Clear</button>
     </div>
   </div>
@@ -710,6 +730,7 @@
   });
   fileInput.addEventListener('change', e => { if (e.target.files[0]) loadPDF(e.target.files[0]); });
   $('mergeBtn').addEventListener('click', mergePDF);
+  $('mergeDownloadBtn').addEventListener('click', () => mergePDF(true));
   $('resetBtn').addEventListener('click', resetAll);
   $('downloadBtn').addEventListener('click', downloadPDF);
 
@@ -768,8 +789,10 @@
     $('compressionTag').textContent = `${labelsPerSheet}-up layout`;
   }
 
-  async function mergePDF() {
+  async function mergePDF(autoDownload = false) {
     const btn = $('mergeBtn');
+    const btnDl = $('mergeDownloadBtn');
+    btnDl.disabled = true;
     btn.disabled = true;
     btn.innerHTML = '<div class="spinner"></div> <span>Merging…</span>';
     $('outputGrid').innerHTML = '';
@@ -839,6 +862,8 @@
     $('outputSection').classList.add('visible');
     btn.disabled = false;
     btn.innerHTML = '<span>Re-merge</span><span>→</span>';
+    btnDl.disabled = false;
+    if (autoDownload) downloadPDF();
   }
 
   function renderOutputThumb(canvas, sheetNum, total) {
@@ -872,6 +897,7 @@
     $('divider').style.display = 'none';
     $('mergeBtn').disabled = false;
     $('mergeBtn').innerHTML = '<span>Merge to A4 sheets</span><span>→</span>';
+    $('mergeDownloadBtn').disabled = false;
     setProgress(false);
   }
 
