@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PDF Labels Merger</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+  body {
+    font-family: Arial;
+    background: #eef2f7;
+    margin: 0;
+    padding: 20px;
+    text-align: center;
+  }
+
+  h1 { margin-bottom: 5px; }
+
+  .container {
+    max-width: 1000px;
+    margin: auto;
+  }
+
+  .drop-zone {
+    border: 2px dashed #aaa;
+    padding: 25px;
+    border-radius: 10px;
+    background: white;
+    cursor: pointer;
+    margin-bottom: 20px;
+  }
+
+  .drop-zone:hover {
+    border-color: #007bff;
+    background: #f0f8ff;
+  }
+
+  button {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 20px;
+  }
+
+  #preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+  }
+
+  canvas.page {
+    width: 100%;
+    max-width: 600px; /* A4 scaled */
+    background: white;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    border-radius: 6px;
+  }
+
+  #status {
+    margin-bottom: 10px;
+    color: #555;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>📄 PDF Labels Merger</h1>
+  <p>4 pages → 1 A4 sheet</p>
+
+  <div class="drop-zone" onclick="fileInput.click()">
+    Click or Drag PDF here
+    <input type="file" id="fileInput" accept="application/pdf" hidden>
+  </div>
+
+  <button onclick="downloadPDF()">Download PDF</button>
+
+  <div id="status"></div>
+  <div id="preview"></div>
+</div>
+
+<script>
+let generatedImages = [];
+
+document.getElementById("fileInput").addEventListener("change", processPDF);
+
+async function processPDF() {
+  const file = document.getElementById('fileInput').files[0];
+  if (!file) return;
+
+  document.getElementById("status").innerText = "Processing...";
+  document.getElementById("preview").innerHTML = "";
+  generatedImages = [];
+
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+  const pageWidth = 595;
+  const pageHeight = 842;
+
+  for (let i = 0; i < pdf.numPages; i += 4) {
+
+    const canvas = document.createElement("canvas");
+    canvas.width = pageWidth;
+    canvas.height = pageHeight;
+    const ctx = canvas.getContext("2d");
+
+    for (let j = 0; j < 4; j++) {
+      if (i + j >= pdf.numPages) break;
+
+      const page = await pdf.getPage(i + j + 1);
+      const viewport = page.getViewport({ scale: 1 });
+
+      const tempCanvas = document.createElement("canvas");
+      const tempCtx = tempCanvas.getContext("2d");
+
+      tempCanvas.width = viewport.width;
+      tempCanvas.height = viewport.height;
+
+      await page.render({ canvasContext: tempCtx, viewport }).promise;
+
+      const x = (j % 2) * (pageWidth / 2);
+      const y = Math.floor(j / 2) * (pageHeight / 2);
+
+      ctx.drawImage(tempCanvas, x, y, pageWidth / 2, pageHeight / 2);
+    }
+
+    const img = canvas.toDataURL("image/jpeg", 0.95);
+    generatedImages.push(img);
+
+    // BIG preview canvas (A4 ratio)
+    const previewCanvas = document.createElement("canvas");
+    previewCanvas.className = "page";
+    previewCanvas.width = canvas.width;
+    previewCanvas.height = canvas.height;
+
+    previewCanvas.getContext("2d").drawImage(canvas, 0, 0);
+
+    document.getElementById("preview").appendChild(previewCanvas);
+  }
+
+  document.getElementById("status").innerText =
+    `Done: ${pdf.numPages} pages → ${generatedImages.length} sheets`;
+}
+
+function downloadPDF() {
+  if (generatedImages.length === 0) {
+    return alert("Upload a PDF first");
+  }
+
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF('p', 'mm', 'a4');
+
+  generatedImages.forEach((img, i) => {
+    if (i !== 0) pdf.addPage();
+    pdf.addImage(img, 'JPEG', 0, 0, 210, 297);
+  });
+
+  pdf.save("merged-labels.pdf");
+}
+</script>
+
+</body>
+</html>
