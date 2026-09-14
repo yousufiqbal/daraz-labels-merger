@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LabelPack — PDF Label Merger</title>
+  <title>Labels Merger</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,8 +15,8 @@
 
   <header>
     <div class="logo-block">
-      <h1>Label<span class="accent">Pack</span></h1>
-      <p class="tagline">// PDF label sheet merger · 4-up layout</p>
+      <h1>Labels <span class="accent">Merger</span></h1>
+      <p class="tagline">// merge one or more label PDFs onto A4 sheets</p>
     </div>
     <div class="badge">2 × 2 per A4</div>
   </header>
@@ -24,10 +24,16 @@
   <!-- DROP ZONE -->
   <div class="drop-zone" id="dropZone">
     <div class="drop-icon">📄</div>
-    <h2>Drop your label PDF here</h2>
-    <p>Drag & drop or <span id="browseBtn">browse files</span> &nbsp;·&nbsp; PDF only</p>
-    <input type="file" id="fileInput" accept=".pdf">
+    <h2>Drop your label PDFs here</h2>
+    <p>Drag & drop or <span id="browseBtn">browse files</span> &nbsp;·&nbsp; PDF only &nbsp;·&nbsp; add more anytime</p>
+    <input type="file" id="fileInput" accept=".pdf,application/pdf" multiple>
   </div>
+
+  <!-- ERROR -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- FILE LIST -->
+  <div class="file-list" id="fileList"></div>
 
   <!-- STAT BAR -->
   <div class="stat-bar" id="statBar">
@@ -113,13 +119,13 @@
 
 <footer>
   <div class="wrapper" style="padding-top:0; padding-bottom:0">
-    LabelPack · 4-up PDF merger · runs entirely in your browser · no uploads, no servers
+    Labels Merger · runs entirely in your browser · no uploads, no servers
   </div>
 </footer>
 
 <!-- Third-party libraries -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 
 <!-- App logic -->
 <script src="app.js"></script>
